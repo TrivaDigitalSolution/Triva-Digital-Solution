@@ -2,9 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PublicHub } from './components/PublicHub';
-const StudioShell = lazy(() =>
-  import('./components/studio/StudioShell').then((module) => ({ default: module.StudioShell })),
-);
 import { PREVIEW_CHANNELS, PREVIEW_PROFILE, PREVIEW_VIDEOS } from './data/seedData';
 import { auth, googleProvider } from './firebase';
 import {
@@ -24,6 +21,10 @@ import {
   updateVideo,
 } from './services/firestoreService';
 import type { ChannelItem, CreatorProfile, UploadPackage, VideoItem } from './types';
+
+const StudioShell = lazy(() =>
+  import('./components/studio/StudioShell').then((module) => ({ default: module.StudioShell })),
+);
 
 function AppContent() {
   const [view, setView] = useState<'public' | 'studio'>('public');
