@@ -16,7 +16,7 @@ function Tafsir({ surah, no }: { surah: number; no: number }) {
   const [text, setText] = useState('');
   const load = () => {
     setText('Memuat tafsir…');
-    get(`tafsir/id/kemenag/${surah}/${no}.txt`).then(setText, () => setText('Tafsir gagal dimuat.'));
+    get(`tafsir/id/kemenag/${surah}/${no}.txt`).then((t) => setText(t.split('\\n').join('\n')), () => setText('Tafsir gagal dimuat.'));
   };
   return text ? <p className="tafsir">{text}</p> : <button onClick={load}>Lihat tafsir</button>;
 }
