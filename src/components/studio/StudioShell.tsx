@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   ArrowLeft,
   Globe,
@@ -16,11 +16,21 @@ import type {
   UploadPackage,
   VideoItem,
 } from '../../types';
-import { ChannelsManager } from './ChannelsManager';
-import { ProfileEditor } from './ProfileEditor';
-import { UploadComposer } from './UploadComposer';
-import { UploadQueue } from './UploadQueue';
-import { VideosManager } from './VideosManager';
+const ChannelsManager = lazy(() =>
+  import('./ChannelsManager').then((module) => ({ default: module.ChannelsManager })),
+);
+const ProfileEditor = lazy(() =>
+  import('./ProfileEditor').then((module) => ({ default: module.ProfileEditor })),
+);
+const UploadComposer = lazy(() =>
+  import('./UploadComposer').then((module) => ({ default: module.UploadComposer })),
+);
+const UploadQueue = lazy(() =>
+  import('./UploadQueue').then((module) => ({ default: module.UploadQueue })),
+);
+const VideosManager = lazy(() =>
+  import('./VideosManager').then((module) => ({ default: module.VideosManager })),
+);
 
 interface StudioShellProps {
   user: User | null;
@@ -287,6 +297,7 @@ export function StudioShell({
             </div>
           ) : null}
 
+          <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500" role="status">Memuat modul studio...</div>}>
           {activeTab === 'composer' ? (
             <UploadComposer
               channels={channels}
@@ -336,6 +347,7 @@ export function StudioShell({
           {activeTab === 'profile' ? (
             <ProfileEditor profile={profile} onSave={onSaveProfile} />
           ) : null}
+          </Suspense>
         </div>
       </main>
     </div>
