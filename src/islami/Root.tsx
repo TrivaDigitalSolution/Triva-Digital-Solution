@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import App from '../App';
+import { lazy, Suspense, useState } from 'react';
+
+const App = lazy(() => import('../App'));
 import { AYAHS, SURAHS } from './data';
 import './islami.css';
 
@@ -11,7 +12,9 @@ export default function Root() {
   if (page === 'channel') {
     return (
       <>
-        <App />
+        <Suspense fallback={<div className="isl-loading" role="status">Memuat channel...</div>}>
+          <App />
+        </Suspense>
         <button className="isl-back" onClick={() => setPage('quran')}>Kembali ke Al-Qur’an</button>
       </>
     );
