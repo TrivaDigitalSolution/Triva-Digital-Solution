@@ -1,8 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
-
-const App = lazy(() => import('../App'));
 import { AYAHS, SURAHS } from './data';
 import './islami.css';
+
+const App = lazy(() => import('../App'));
 
 export default function Root() {
   const [page, setPage] = useState<'quran' | 'channel'>('quran');
