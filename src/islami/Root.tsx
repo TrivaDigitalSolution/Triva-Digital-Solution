@@ -1,12 +1,23 @@
 import { useState } from 'react';
 import App from '../App';
-import { AYAHS, SURAHS } from './data';
+import { SURAHS } from './data';
+import Reader from './Reader';
 import './islami.css';
 
 export default function Root() {
   const [page, setPage] = useState<'quran' | 'channel'>('quran');
   const [surah, setSurah] = useState<number | null>(null);
   const [query, setQuery] = useState('');
+  const [last, setLast] = useState(() => {
+    try { return Number(localStorage.getItem('terakhir')) || 0; } catch { return 0; }
+  });
+
+  const open = (no: number) => {
+    setSurah(no);
+    setLast(no);
+    try { localStorage.setItem('terakhir', String(no)); } catch { /* penyimpanan diblokir */ }
+    window.scrollTo(0, 0);
+  };
 
   if (page === 'channel') {
     return (
@@ -30,13 +41,13 @@ export default function Root() {
         {surah === null ? (
           <>
             <h1>Baca Al-Qur’an</h1>
+            {SURAHS[last - 1] && <p><button onClick={() => open(last)}>Lanjutkan membaca {SURAHS[last - 1]}</button></p>}
             <input aria-label="Cari surah" placeholder="Cari nama atau nomor surah" value={query} onChange={(e) => setQuery(e.target.value)} />
             <ul>
               {list.map((s) => (
                 <li key={s.no}>
-                  <button disabled={!AYAHS[s.no]} onClick={() => setSurah(s.no)}>
+                  <button onClick={() => open(s.no)}>
                     <span>{s.no}. {s.name}</span>
-                    {!AYAHS[s.no] && <small>Segera hadir</small>}
                   </button>
                 </li>
               ))}
@@ -47,12 +58,7 @@ export default function Root() {
           <>
             <button onClick={() => setSurah(null)}>Daftar surah</button>
             <h1>{SURAHS[surah - 1]}</h1>
-            {AYAHS[surah].map((a, i) => (
-              <article key={i}>
-                <p className="ar" lang="ar" dir="rtl">{a.ar}</p>
-                <p>{i + 1}. {a.id}</p>
-              </article>
-            ))}
+            <Reader surah={surah} />
           </>
         )}
       </main>
