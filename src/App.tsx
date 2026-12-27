@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PublicHub } from './components/PublicHub';
-import { StudioShell } from './components/studio/StudioShell';
+const StudioShell = lazy(() =>
+  import('./components/studio/StudioShell').then((module) => ({ default: module.StudioShell })),
+);
 import { PREVIEW_CHANNELS, PREVIEW_PROFILE, PREVIEW_VIDEOS } from './data/seedData';
 import { auth, googleProvider } from './firebase';
 import {
@@ -127,6 +129,7 @@ function AppContent() {
 
   if (view === 'studio') {
     return (
+      <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-slate-500" role="status">Memuat studio...</div>}>
       <StudioShell
         user={user}
         authReady={authReady}
@@ -222,6 +225,7 @@ function AppContent() {
           await loadWorkspace(user.uid);
         }}
       />
+      </Suspense>
     );
   }
 
