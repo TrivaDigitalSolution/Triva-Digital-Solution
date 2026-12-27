@@ -1,0 +1,6 @@
+{
+  "name": "Nadia Kusuma — Website Personal & Portofolio",
+  "description": "Website personal dan portofolio modern yang dapat disesuaikan langsung dengan profil, karya, layanan, dan informasi kontak Anda.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,239 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isVerifiedUser() && request.auth.uid == ownerId;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidUrlString(val, maxLen) {
+      return val is string && val.size() <= maxLen && (val == '' || val.matches('^(https://|http://|/).*'));
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    function isValidProfile(data, ownerId) {
+      return data.keys().hasAll(['ownerId', 'brandName', 'headline', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'brandName', 'tagline', 'headline', 'subheadline',
+          'aboutText', 'heroImage', 'youtubeChannelUrl', 'youtubeHandle',
+          'primarySiteUrl', 'subscriberLabel', 'isPublic', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == ownerId && data.ownerId == request.auth.uid
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80
+        && isOptionalString(data, 'tagline', 120)
+        && data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 140
+        && isOptionalString(data, 'subheadline', 360)
+        && isOptionalString(data, 'aboutText', 1200)
+        && (!('heroImage' in data) || isValidUrlString(data.heroImage, 500))
+        && (!('youtubeChannelUrl' in data) || isValidUrlString(data.youtubeChannelUrl, 300))
+        && isOptionalString(data, 'youtubeHandle', 80)
+        && (!('primarySiteUrl' in data) || isValidUrlString(data.primarySiteUrl, 300))
+        && isOptionalString(data, 'subscriberLabel', 40)
+        && data.isPublic is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChannel(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'type', 'url', 'isActive',
+          'isFeatured', 'isPublic', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'type', 'handle', 'url', 'description',
+          'audienceLabel', 'isActive', 'isFeatured', 'isPublic',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.type in ['youtube', 'instagram', 'tiktok', 'x', 'facebook', 'linkedin', 'website', 'blog']
+        && isOptionalString(data, 'handle', 100)
+        && data.url is string && data.url.size() >= 1 && isValidUrlString(data.url, 300)
+        && isOptionalString(data, 'description', 240)
+        && isOptionalString(data, 'audienceLabel', 40)
+        && data.isActive is bool
+        && data.isFeatured is bool
+        && data.isPublic is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideo(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'youtubeUrl', 'isFeatured', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'youtubeUrl', 'youtubeId', 'thumbnailUrl',
+          'duration', 'viewsLabel', 'summary', 'publishedLabel',
+          'isFeatured', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.youtubeUrl is string && data.youtubeUrl.size() >= 1 && isValidUrlString(data.youtubeUrl, 300)
+        && isOptionalString(data, 'youtubeId', 32)
+        && (!('thumbnailUrl' in data) || isValidUrlString(data.thumbnailUrl, 500))
+        && isOptionalString(data, 'duration', 20)
+        && isOptionalString(data, 'viewsLabel', 40)
+        && isOptionalString(data, 'summary', 300)
+        && isOptionalString(data, 'publishedLabel', 40)
+        && data.isFeatured is bool
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUploadPackage(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'baseCaption', 'mediaType',
+          'targetChannelIds', 'publishedChannelIds', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'baseCaption', 'hashtags', 'mediaType',
+          'mediaLink', 'mediaFileName', 'captionYoutube', 'captionShort',
+          'captionThread', 'captionWeb', 'targetChannelIds', 'publishedChannelIds',
+          'status', 'scheduledFor', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.baseCaption is string && data.baseCaption.size() >= 1 && data.baseCaption.size() <= 2200
+        && isOptionalString(data, 'hashtags', 300)
+        && data.mediaType in ['video', 'image', 'article', 'link']
+        && (!('mediaLink' in data) || isValidUrlString(data.mediaLink, 400))
+        && isOptionalString(data, 'mediaFileName', 160)
+        && isOptionalString(data, 'captionYoutube', 3000)
+        && isOptionalString(data, 'captionShort', 1500)
+        && isOptionalString(data, 'captionThread', 300)
+        && isOptionalString(data, 'captionWeb', 2500)
+        && isBoundedStringList(data.targetChannelIds, 20)
+        && isBoundedStringList(data.publishedChannelIds, 20)
+        && data.status in ['draft', 'scheduled', 'published']
+        && isOptionalString(data, 'scheduledFor', 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /profiles/{ownerId} {
+      allow get: if isValidId(ownerId) && (isOwner(ownerId) || (resource != null && existing().isPublic == true));
+      allow list: if existing().isPublic == true || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow create: if isOwner(ownerId)
+        && isValidId(ownerId)
+        && isValidProfile(incoming(), ownerId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(ownerId)
+        && isValidId(ownerId)
+        && isValidProfile(incoming(), ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'tagline', 'headline', 'subheadline', 'aboutText',
+          'heroImage', 'youtubeChannelUrl', 'youtubeHandle', 'primarySiteUrl',
+          'subscriberLabel', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isOwner(ownerId) && isValidId(ownerId);
+    }
+
+    match /channels/{channelId} {
+      allow get: if isValidId(channelId) && resource != null && (existing().isPublic == true || isOwner(existing().ownerId));
+      allow list: if existing().isPublic == true || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(channelId)
+        && isValidChannel(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(channelId)
+        && isValidChannel(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'type', 'handle', 'url', 'description', 'audienceLabel',
+          'isActive', 'isFeatured', 'isPublic', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(channelId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId) && resource != null && (existing().isPublic == true || isOwner(existing().ownerId));
+      allow list: if existing().isPublic == true || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(videoId)
+        && isValidVideo(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'youtubeUrl', 'youtubeId', 'thumbnailUrl', 'duration',
+          'viewsLabel', 'summary', 'publishedLabel', 'isFeatured', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(videoId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /uploads/{uploadId} {
+      allow get: if isSignedIn() && isValidId(uploadId) && resource != null && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(uploadId)
+        && isValidUploadPackage(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(uploadId)
+        && isValidUploadPackage(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'baseCaption', 'hashtags', 'mediaType', 'mediaLink',
+            'mediaFileName', 'captionYoutube', 'captionShort', 'captionThread',
+            'captionWeb', 'targetChannelIds', 'scheduledFor', 'status', 'updatedAt'
+          ])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly([
+            'publishedChannelIds', 'status', 'updatedAt'
+          ]))
+        );
+      allow delete: if isVerifiedUser() && isValidId(uploadId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

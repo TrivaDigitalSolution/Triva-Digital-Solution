@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Public branding profile for a creator hub showcasing websites, social media, and YouTube.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "subheadline": {
+          "type": "string",
+          "maxLength": 360
+        },
+        "aboutText": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "heroImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "youtubeChannelUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "youtubeHandle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "primarySiteUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "subscriberLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "brandName",
+        "headline",
+        "isPublic",
+        "updatedAt"
+      ]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "A website or social media channel promoted on the hub and targeted in multi-upload campaigns.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "enum": ["youtube", "instagram", "tiktok", "x", "facebook", "linkedin", "website", "blog"]
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "audienceLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "type",
+        "url",
+        "isActive",
+        "isFeatured",
+        "isPublic",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "A featured YouTube video entry promoted on the public creator showcase.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "youtubeId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "viewsLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "publishedLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "youtubeUrl",
+        "isFeatured",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UploadPackage": {
+      "title": "UploadPackage",
+      "description": "Private 1-upload multi-platform distribution package tracking content across channels.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "baseCaption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2200
+        },
+        "hashtags": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["video", "image", "article", "link"]
+        },
+        "mediaLink": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "mediaFileName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "captionYoutube": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "captionShort": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "captionThread": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "captionWeb": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "targetChannelIds": {
+          "type": "array"
+        },
+        "publishedChannelIds": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "scheduled", "published"]
+        },
+        "scheduledFor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "baseCaption",
+        "mediaType",
+        "targetChannelIds",
+        "publishedChannelIds",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/profiles/{ownerId}": {
+      "schema": {
+        "$ref": "#/entities/CreatorProfile"
+      },
+      "description": "Public creator hub branding document keyed by owner UID."
+    },
+    "/channels/{channelId}": {
+      "schema": {
+        "$ref": "#/entities/Channel"
+      },
+      "description": "Managed websites and social media channels for promotion and multi-upload targeting."
+    },
+    "/videos/{videoId}": {
+      "schema": {
+        "$ref": "#/entities/Video"
+      },
+      "description": "Featured YouTube videos showcased on the public creator hub."
+    },
+    "/uploads/{uploadId}": {
+      "schema": {
+        "$ref": "#/entities/UploadPackage"
+      },
+      "description": "Owner-only multi-platform upload drafts, scheduled queues, and published history."
+    }
+  }
+}
