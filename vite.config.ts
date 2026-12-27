@@ -39,6 +39,23 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    build: {
+      // Keep Firebase SDK code in a separately cacheable chunk instead of
+      // inflating the channel application chunk. The app itself is lazy-loaded
+      // from the Quran landing page, so Firebase is fetched only with that app.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'firebase',
+                test: /[\\/]node_modules[\\/](?:firebase|@firebase)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
