@@ -147,6 +147,8 @@ export function PublicHub({
                   src={profile.heroImage}
                   alt={`Visual utama ${profile.brandName} — Musik & Animasi Islami`}
                   fallbackTitle={profile.brandName}
+                  loading="eager"
+                  fetchPriority="high"
                   className="h-full w-full object-cover"
                 />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1F1B]/80 via-[#0B1F1B]/25 to-transparent p-6">
